@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Girlfriend?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        love: {
+                            pink: '#FF6B8B',
+                            red: '#FF3366',
+                            light: '#FFE6EC',
+                            glow: '#FF9EBB',
+                            deeper: '#E62E5C'
+                        },
+                        star: '#F8F9FA',
+                        gold: '#FFD700'
+                    },
+                    fontFamily: {
+                        romantic: ['"Dancing Script"', 'cursive'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif']
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            }
+            .text-shadow-glow {
+                text-shadow: 0 0 10px rgba(255, 158, 187, 0.8), 
+                             0 0 20px rgba(255, 51, 102, 0.5);
+            }
+            .bg-blur {
+                backdrop-filter: blur(8px);
+            }
+            .heart-particle {
+                position: absolute;
+                pointer-events: none;
+                opacity: 0;
+            }
+            .note {
+                position: absolute;
+                color: theme('colors.love.pink');
+                opacity: 0;
+                animation: floatNote 8s ease-in-out infinite;
+            }
+        }
+    </style>
+    <style>
+        /* 核心动画定义 */
+        @keyframes heartbeat {
+            0% {
+                transform: scale(1);
+            }
+
+            14% {
+                transform: scale(1.1);
+            }
+
+            28% {
+                transform: scale(1);
+            }
+
+            42% {
+                transform: scale(1.1);
+            }
+
+            70% {
+                transform: scale(1);
+            }
+        }
+
+        .animate-heartbeat {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+        }
+
+        .animate-float {
+            animation: floatUp 6s ease-in-out infinite;
+        }
+
+        @keyframes fadeInScale {
+            0% {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            70% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .animate-fade-in-scale {
+            animation: fadeInScale 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes starTwinkle {
+            0% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        .star {
+            position: absolute;
+            background-color: #F8F9FA;
+            border-radius: 50%;
+            animation: starTwinkle 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes petalFall {
+            0% {
+                transform: translateX(var(--x-start)) translateY(-20px) rotate(0deg);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateX(var(--x-end)) translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .petal {
+            position: absolute;
+            color: #FF6B8B;
+            opacity: 0;
+            animation: petalFall 10s linear infinite;
+            transform-origin: center;
+        }
+
+        @keyframes floatNote {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.8;
+            }
+
+            90% {
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(-20vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes particleExplosion {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+
+            70% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1) translateY(var(--y-end)) translateX(var(--x-end));
+                opacity: 0;
+            }
+        }
+    </style>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;400&family=Playfair+Display:ital,wght@0,600;1,400&display=swap"
+        rel="stylesheet">
+</head>
+
+<body
+    class="bg-gradient-to-br from-love-light to-love-pink min-h-screen flex items-center justify-center p-4 overflow-hidden transition-all duration-2000">
+    <!-- 初始问题界面 -->
+    <div id="question-container"
+        class="text-center bg-white/80 bg-blur rounded-3xl p-8 shadow-2xl max-w-md w-full transition-all duration-700 z-30">
+        <div class="mb-6 flex justify-center">
+            <i class="fa fa-heart text-love-red text-3xl animate-heartbeat"></i>
+        </div>
+        <h1 class="text-[clamp(1.8rem,5vw,2.8rem)] font-romantic text-love-deeper mb-8 animate-heartbeat">Will you be my
+            girlfriend?</h1>
+        <div class="flex justify-center gap-6 mt-8 relative">
+            <button id="ok-btn"
+                class="px-8 py-4 bg-love-red text-white rounded-full text-xl font-bold shadow-lg hover:bg-love-deeper transform hover:scale-105 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-love-glow/50">
+                OK
+            </button>
+            <button id="no-btn"
+                class="px-8 py-4 bg-gray-200 text-gray-700 rounded-full text-xl font-bold shadow-lg hover:bg-gray-300 transform hover:scale-105 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-gray-300">
+                No
+            </button>
+        </div>
+    </div>
+
+    <!-- 浪漫场景背景 -->
+    <div id="romantic-bg" class="fixed inset-0 z-0 hidden">
+        <!-- 星空容器 -->
+        <div id="stars-container"></div>
+        <!-- 花瓣容器 -->
+        <div id="petals-container"></div>
+        <!-- 音乐符号容器 -->
+        <div id="music-notes-container"></div>
+        <!-- 爱心粒子容器 -->
+        <div id="particles-container"></div>
+    </div>
+
+    <!-- 浪漫场景内容 -->
+    <div id="romantic-scene"
+        class="hidden fixed inset-0 z-20 flex flex-col items-center justify-center p-4 text-center">
+        <!-- 顶部装饰爱心 -->
+        <div class="absolute top-10 left-1/2 transform -translate-x-1/2 text-love-red animate-float"
+            style="animation-delay: 0s">
+            <i class="fa fa-heart text-2xl"></i>
+        </div>
+        <div class="absolute top-16 left-1/2 transform -translate-x-1/2 -translate-x-10 text-love-pink animate-float"
+            style="animation-delay: 0.5s">
+            <i class="fa fa-heart text-xl"></i>
+        </div>
+        <div class="absolute top-14 left-1/2 transform -translate-x-1/2 translate-x-10 text-love-glow animate-float"
+            style="animation-delay: 0.3s">
+            <i class="fa fa-heart text-lg"></i>
+        </div>
+
+        <!-- 标题文字 -->
+        <h2
+            class="text-[clamp(2rem,8vw,4.5rem)] font-romantic text-love-pink mb-4 animate-fade-in-scale text-shadow-glow relative z-10">
+            I love you,
+            <span class="text-gold inline-block animate-float" style="animation-delay: 0.8s">
+                VŨ THỊ MỸ LỆ
+            </span>!
+        </h2>
+
+        <!-- 副标题 -->
+        <p class="text-[clamp(1.2rem,4vw,2.2rem)] font-serif italic text-white mt-4 animate-fade-in-scale text-shadow"
+            style="animation-delay: 0.5s; max-width: 80%">
+            You are the most beautiful chapter in my life
+        </p>
+
+        <!-- 分隔线 -->
+        <div class="flex items-center justify-center gap-4 my-6 animate-fade-in-scale" style="animation-delay: 0.8s">
+            <div class="h-px w-20 bg-white/50"></div>
+            <i class="fa fa-heart text-love-pink"></i>
+            <div class="h-px w-20 bg-white/50"></div>
+        </div>
+
+        <!-- 底部誓言 -->
+        <p class="mt-8 text-[clamp(1rem,3vw,1.5rem)] font-sans text-white/90 animate-fade-in-scale text-shadow"
+            style="animation-delay: 1.3s; max-width: 90%">
+            From this day forward, I want to walk through life with you, hand in hand, heart to heart
+        </p>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const okBtn = document.getElementById('ok-btn');
+        const noBtn = document.getElementById('no-btn');
+        const questionContainer = document.getElementById('question-container');
+        const romanticScene = document.getElementById('romantic-scene');
+        const romanticBg = document.getElementById('romantic-bg');
+        const starsContainer = document.getElementById('stars-container');
+        const petalsContainer = document.getElementById('petals-container');
+        const musicNotesContainer = document.getElementById('music-notes-container');
+        const particlesContainer = document.getElementById('particles-container');
+
+        // No按钮交互逻辑
+        let noSize = 1;
+        let okSize = 1;
+
+        noBtn.addEventListener('click', () => {
+            // 缩小No按钮，放大OK按钮
+            noSize *= 0.8;
+            okSize *= 1.1;
+
+            // 应用变换
+            noBtn.style.transform = `scale(${noSize})`;
+            okBtn.style.transform = `scale(${okSize})`;
+
+            // 调整间距保持居中
+            noBtn.style.marginRight = `${(1 - noSize) * 30}px`;
+            okBtn.style.marginLeft = `${(1 - noSize) * 30}px`;
+
+            // 小到一定程度隐藏
+            if (noSize < 0.1) {
+                noBtn.style.display = 'none';
+            }
+
+            // 每次点击No按钮也生成一些小爱心
+            createSmallHearts(5, noBtn.getBoundingClientRect());
+        });
+
+        // No按钮鼠标悬浮时随机移动
+        noBtn.addEventListener('mouseover', () => {
+            if (noSize > 0.3) {
+                const container = noBtn.parentElement;
+                const containerRect = container.getBoundingClientRect();
+                const btnWidth = noBtn.offsetWidth;
+                const btnHeight = noBtn.offsetHeight;
+
+                // 计算最大可移动范围
+                const maxX = containerRect.width - btnWidth;
+                const maxY = containerRect.height - btnHeight;
+
+                // 生成随机位置
+                const newX = Math.random() * maxX;
+                const newY = Math.random() * maxY;
+
+                // 应用新位置
+                noBtn.style.position = 'absolute';
+                noBtn.style.left = `${newX}px`;
+                noBtn.style.top = `${newY}px`;
+            }
+        });
+
+        // OK按钮点击处理
+        okBtn.addEventListener('click', () => {
+            // 创建点击爆炸效果
+            createParticleExplosion(okBtn.getBoundingClientRect(), 50);
+
+            // 隐藏初始界面
+            questionContainer.classList.add('opacity-0', 'scale-90');
+            setTimeout(() => {
+                questionContainer.classList.add('hidden');
+
+                // 显示浪漫场景
+                romanticScene.classList.remove('hidden');
+                romanticBg.classList.remove('hidden');
+
+                // 生成所有浪漫元素
+                createStars();
+                createPetals();
+                createMusicNotes();
+                createLargeHearts();
+
+                // 定时生成额外的爱心粒子
+                setInterval(() => {
+                    const randomX = Math.random() * window.innerWidth;
+                    const randomY = Math.random() * window.innerHeight;
+                    createSmallHearts(3, { left: randomX, top: randomY, width: 20, height: 20 });
+                }, 2000);
+            }, 700);
+        });
+
+        // 1. 创建星空背景
+        function createStars() {
+            const starCount = 200;
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                const size = Math.random() * 2 + 1; // 1-3px
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const delay = Math.random() * 5;
+
+                star.className = 'star';
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${left}vw`;
+                star.style.top = `${top}vh`;
+                star.style.animationDelay = `${delay}s`;
+
+                // 随机改变星星颜色
+                if (Math.random() > 0.7) {
+                    star.style.backgroundColor = '#FFD700'; // 金色星星
+                }
+
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // 2. 创建花瓣飘落效果
+        function createPetals() {
+            const petalCount = 40;
+            const petalTypes = ['fa-leaf', 'fa-heart', 'fa-heart-o'];
+
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('i');
+                const type = petalTypes[Math.floor(Math.random() * petalTypes.length)];
+                petal.className = `fa ${type} petal`;
+
+                // 随机属性
+                const size = Math.random() * 10 + 14; // 14-24px
+                const xStart = Math.random() * 100 - 50; // -50 ~ 50vw
+                const xEnd = Math.random() * 100 - 50;
+                const duration = Math.random() * 6 + 8; // 8-14秒
+                const delay = Math.random() * 8; // 0-8秒延迟
+
+                // 应用样式
+                petal.style.fontSize = `${size}px`;
+                petal.style.setProperty('--x-start', `${xStart}vw`);
+                petal.style.setProperty('--x-end', `${xEnd}vw`);
+                petal.style.animationDuration = `${duration}s`;
+                petal.style.animationDelay = `${delay}s`;
+
+                // 随机颜色变化
+                if (Math.random() > 0.5) {
+                    petal.style.color = '#FF3366';
+                }
+
+                petalsContainer.appendChild(petal);
+            }
+        }
+
+        // 3. 创建音乐符号漂浮效果
+        function createMusicNotes() {
+            const noteCount = 8;
+            const noteTypes = ['fa-music', 'fa-music', 'fa-volume-up'];
+
+            for (let i = 0; i < noteCount; i++) {
+                const note = document.createElement('i');
+                const type = noteTypes[Math.floor(Math.random() * noteTypes.length)];
+                note.className = `fa ${type} note`;
+
+                // 随机属性
+                const size = Math.random() * 10 + 16; // 16-26px
+                const left = Math.random() * 80 + 10; // 10-90vw
+                const duration = Math.random() * 10 + 15; // 15-25秒
+                const delay = Math.random() * 10; // 0-10秒延迟
+
+                // 应用样式
+                note.style.fontSize = `${size}px`;
+                note.style.left = `${left}vw`;
+                note.style.animationDuration = `${duration}s`;
+                note.style.animationDelay = `${delay}s`;
+
+                musicNotesContainer.appendChild(note);
+            }
+        }
+
+        // 4. 创建大爱心漂浮效果
+        function createLargeHearts() {
+            const heartCount = 6;
+            const positions = [
+                { left: 10, top: 30 }, { left: 90, top: 25 },
+                { left: 20, top: 70 }, { left: 80, top: 65 },
+                { left: 50, top: 15 }, { left: 50, top: 85 }
+            ];
+
+            positions.forEach((pos, index) => {
+                const heart = document.createElement('i');
+                heart.className = 'fa fa-heart text-love-red animate-float';
+
+                // 随机属性
+                const size = Math.random() * 30 + 40; // 40-70px
+                const delay = index * 0.5; // 错开动画
+
+                // 应用样式
+                heart.style.fontSize = `${size}px`;
+                heart.style.left = `${pos.left}vw`;
+                heart.style.top = `${pos.top}vh`;
+                heart.style.animationDelay = `${delay}s`;
+                heart.style.opacity = '0.7';
+
+                document.getElementById('romantic-bg').appendChild(heart);
+            });
+        }
+
+        // 5. 创建小爱心粒子效果
+        function createSmallHearts(count, position) {
+            const centerX = position.left + position.width / 2;
+            const centerY = position.top + position.height / 2;
+
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('i');
+                heart.className = 'fa fa-heart heart-particle';
+
+                // 随机属性
+                const size = Math.random() * 8 + 8; // 8-16px
+                const angle = Math.random() * Math.PI * 2; // 随机角度
+                const distance = Math.random() * 80 + 40; // 随机距离
+                const xEnd = Math.cos(angle) * distance;
+                const yEnd = Math.sin(angle) * distance;
+                const duration = Math.random() * 1 + 1; // 1-2秒
+
+                // 应用样式
+                heart.style.fontSize = `${size}px`;
+                heart.style.left = `${centerX}px`;
+                heart.style.top = `${centerY}px`;
+                heart.style.color = Math.random() > 0.5 ? '#FF3366' : '#FF6B8B';
+                heart.style.setProperty('--x-end', `${xEnd}px`);
+                heart.style.setProperty('--y-end', `${yEnd}px`);
+                heart.style.animation = `particleExplosion ${duration}s ease-out forwards`;
+
+                particlesContainer.appendChild(heart);
+
+                // 动画结束后移除元素
+                setTimeout(() => {
+                    heart.remove();
+                }, duration * 1000);
+            }
+        }
+
+        // 6. 创建粒子爆炸效果
+        function createParticleExplosion(position, count) {
+            const centerX = position.left + position.width / 2;
+            const centerY = position.top + position.height / 2;
+
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('i');
+                particle.className = 'fa fa-heart heart-particle';
+
+                // 随机属性
+                const size = Math.random() * 12 + 8; // 8-20px
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 150 + 50; // 更远的距离
+                const xEnd = Math.cos(angle) * distance;
+                const yEnd = Math.sin(angle) * distance;
+                const duration = Math.random() * 1.5 + 1.5; // 1.5-3秒
+
+                // 应用样式
+                particle.style.fontSize = `${size}px`;
+                particle.style.left = `${centerX}px`;
+                particle.style.top = `${centerY}px`;
+                particle.style.color = Math.random() > 0.5 ? '#FF3366' : '#FF6B8B';
+                particle.style.setProperty('--x-end', `${xEnd}px`);
+                particle.style.setProperty('--y-end', `${yEnd}px`);
+                particle.style.animation = `particleExplosion ${duration}s ease-out forwards`;
+
+                particlesContainer.appendChild(particle);
+
+                // 动画结束后移除元素
+                setTimeout(() => {
+                    particle.remove();
+                }, duration * 1000);
+            }
+        }
+    </script>
+</body>
+
+</html>
